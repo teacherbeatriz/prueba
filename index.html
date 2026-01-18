@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>EL TREN DE LA CITA MÁGICA</title>
+    <style>
+        /* ESTILO GENERAL INSPIRADO EN LA IMAGEN */
+        :root {
+            --sky: #E0F7FA;
+            --grass: #C5E1A5;
+            --rainbow-red: #FFADAD;
+            --rainbow-yellow: #FDFFB6;
+            --rainbow-blue: #9BF6FF;
+            --train-red: #FF5252;
+            --cloud-white: #FFFFFF;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Rounded MT Bold', 'Helvetica', sans-serif;
+            background-color: var(--sky);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #455A64;
+            text-shadow: 2px 2px white;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        /* EL PAISAJE */
+        .escenario {
+            width: 900px;
+            height: 500px;
+            background: linear-gradient(to bottom, #B3E5FC 0%, #E1F5FE 70%, var(--grass) 100%);
+            position: relative;
+            border-radius: 40px;
+            border: 8px solid white;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .arcoiris {
+            position: absolute;
+            width: 400px;
+            height: 200px;
+            border: 20px solid var(--rainbow-red);
+            border-bottom: 0;
+            border-radius: 200px 200px 0 0;
+            top: 50px;
+            left: 50px;
+            opacity: 0.5;
+            z-index: 1;
+        }
+
+        /* LAS NUBES (PIEZAS) */
+        .contenedor-nubes {
+            position: absolute;
+            top: 40px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 50px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .nube-pieza {
+            background: white;
+            padding: 20px;
+            border-radius: 50px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #E1F5FE;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: bold;
+            color: #546E7A;
+            text-align: center;
+            max-width: 150px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .nube-pieza::before, .nube-pieza::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .nube-pieza::before { width: 40px; height: 40px; top: -15px; left: 20px; }
+        .nube-pieza::after { width: 50px; height: 50px; top: -25px; right: 20px; }
+
+        .nube-pieza:hover { transform: scale(1.1) translateY(-10px); background: #FFF9C4; }
+        .nube-pieza.usada { opacity: 0; pointer-events: none; }
+
+        /* EL TREN */
+        .vias {
+            position: absolute;
+            bottom: 60px;
+            width: 100%;
+            height: 10px;
+            background: #90A4AE;
+        }
+
+        .tren-area {
+            position: absolute;
+            bottom: 75px;
+            left: 50px;
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+        }
+
+        .locomotora {
+            width: 100px;
+            height: 80px;
+            background: var(--train-red);
+            border-radius: 10px 30px 5px 5px;
+            position: relative;
+        }
+
+        .locomotora::before { /* Chimenea */
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            width: 20px;
+            height: 25px;
+            background: #37474F;
+        }
+
+        .vagon {
+            width: 160px;
+            height: 70px;
+            background: #81C784;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            padding: 5px;
+            text-align: center;
+            border: 3px solid rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+
+        .vagon.lleno { background: #64B5F6; animation: aparecer 0.5s; }
+        .vagon.vacio { background: rgba(255,255,255,0.3); color: transparent; border: 3px dashed white; }
+
+        /* RUEDAS ANIMADAS */
+        .rueda {
+            width: 25px;
+            height: 25px;
+            background: #455A64;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -15px;
+            border: 3px solid #CFD8DC;
+        }
+
+        @keyframes aparecer {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .mensaje-exito {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.9);
+            padding: 30px;
+            border-radius: 30px;
+            border: 5px solid #70E000;
+            display: none;
+            z-index: 100;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>¡EL TREN DEL PERDÓN!</h1>
+
+    <div class="escenario">
+        <div class="arcoiris"></div>
+        
+        <div id="contenedor-nubes" class="contenedor-nubes"></div>
+
+        <div class="vias"></div>
+        
+        <div class="tren-area">
+            <div class="locomotora">
+                <div class="rueda" style="left: 10px;"></div>
+                <div class="rueda" style="right: 10px;"></div>
+            </div>
+            
+            <div id="vagon0" class="vagon vacio">VAGÓN 1</div>
+            <div id="vagon1" class="vagon vacio">VAGÓN 2</div>
+            <div id="vagon2" class="vagon vacio">VAGÓN 3</div>
+            <div id="vagon3" class="vagon vacio">VAGÓN 4</div>
+        </div>
+
+        <div id="ganar" class="mensaje-exito">
+            <h2 style="color: #4CAF50;">¡MUY BIEN HECHO! 🎉</h2>
+            <p>HAS COMPLETADO LA CITA CON ÉXITO</p>
+            <button onclick="location.reload()" style="padding:10px 20px; border-radius: 20px; border:none; background:#64B5F6; color:white; cursor:pointer; font-weight:bold;">JUGAR OTRA VEZ</button>
+        </div>
+    </div>
+
+    <p style="color: #607D8B; font-weight: bold;">PINCHA EN LAS NUBES EN EL ORDEN CORRECTO</p>
+
+    <script>
+        const CITA_PARTES = [
+            "QUE VUESTRO ADORNO SEA",
+            "EL PERDÓN Y LA CLEMENCIA,",
+            "Y AQUELLO QUE ALEGRE LOS CORAZONES",
+            "DE LOS FAVORECIDOS DE DIOS."
+        ];
+
+        let paso = 0;
+
+        function iniciarJuego() {
+            const contNubes = document.getElementById('contenedor-nubes');
+            
+            // Mezclamos las partes
+            let mezcladas = [...CITA_PARTES].sort(() => Math.random() - 0.5);
+
+            mezcladas.forEach(texto => {
+                const nube = document.createElement('div');
+                nube.className = 'nube-pieza';
+                nube.innerText = texto;
+                nube.onclick = () => {
+                    if (texto === CITA_PARTES[paso]) {
+                        // Acierto
+                        const vagon = document.getElementById('vagon' + paso);
+                        vagon.innerText = texto;
+                        vagon.classList.remove('vacio');
+                        vagon.classList.add('lleno');
+                        nube.classList.add('usada');
+                        paso++;
+
+                        if (paso === 4) {
+                            document.getElementById('ganar').style.display = 'block';
+                        }
+                    } else {
+                        // Error - Efecto de temblor
+                        nube.style.background = '#FFCDD2';
+                        setTimeout(() => nube.style.background = 'white', 500);
+                    }
+                };
+                contNubes.appendChild(nube);
+            });
+        }
+
+        window.onload = iniciarJuego;
+    </script>
+</body>
+</html>
